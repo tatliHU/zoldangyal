@@ -5,10 +5,10 @@
 After setup, run this command from the repository root.
 
 ```sh
-fruitsys_agent/.venv/bin/python fruitsys_agent/app.py
+fruitsys_agent/.venv/bin/gunicorn --chdir fruitsys_agent app:app
 ```
 
-Open http://127.0.0.1:5050. Press Ctrl+C to stop the server.
+Pass the bind address, port and other Gunicorn options on the command line. Allow enough time for both image requests and FruitSys. If using multiple workers, use `--preload` so they share the Flask session key. Open the address printed by Gunicorn. Press Ctrl+C to stop the server.
 
 ## First-time setup
 
@@ -20,10 +20,10 @@ python3 -m venv .venv
 .venv/bin/python -m playwright install chromium --only-shell
 cp -n .env.example .env
 chmod 600 .env
-.venv/bin/python app.py
+.venv/bin/gunicorn app:app
 ```
 
-Open http://127.0.0.1:5050. Fill in the ignored .env file and restart after changing secrets. For photo checks alone set report.enabled to false. Use a read-only FruitSys account for comparison. Keep this single-user Flask server on loopback. Photos leave the computer for OpenAI processing and API charges apply. The application does not archive uploads. FruitSys credentials are used by the local browser only.
+Fill in the ignored .env file and restart after changing secrets. For photo checks alone set report.enabled to false. Use a read-only FruitSys account for comparison. Keep this single-user Flask server on loopback. Photos leave the computer for OpenAI processing and API charges apply. The application does not archive uploads. FruitSys credentials are used by the local browser only.
 
 ## Photo order
 
