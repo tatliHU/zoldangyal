@@ -343,7 +343,10 @@ Prosecco 7.10b-6.60b 0.25 950 2375 dl 7125"""
         from decimal import Decimal
         client = app.app.test_client()
         html = client.get('/').get_data(as_text=True)
-        for label in ('lang="hu"', 'Napi elszámolás', 'Fotózás', 'Feltöltés',
+        for removed in ('PULTELSZÁMOLÁS', '<h1>Napi elszámolás', 'A lap tetején lévő dátum', 'FruitSys-összehasonlítás bekapcsolva'):
+            self.assertNotIn(removed, html)
+        self.assertIn('Fotózd le vagy töltsd fel mindkét oldalt tetszőleges sorrendben.', html)
+        for label in ('lang="hu"', 'Fotózás', 'Feltöltés',
                       'Elszámolás ellenőrzése', 'Beolvassuk a két fotót'):
             self.assertIn(label, html)
         self.assertIn('A munkamenet lejárt', client.post('/').get_data(as_text=True))
@@ -413,3 +416,14 @@ Prosecco 7.10b-6.60b 0.25 950 2375 dl 7125"""
         for host in ('stand.zoldangyalvendeglo.hu', 'localhost', '127.0.0.1'):
             self.assertEqual(client.get('/', base_url=f'https://{host}').status_code, 200)
         self.assertEqual(client.get('/', base_url='https://untrusted.example').status_code, 400)
+
+    def test_browser_failure_logging(self):
+        exc = Exception("BrowserType.launch: Executable doesn't exist at /private/path\npassword=demo")
+        with patch.object(app, '_fetch_report', side_effect=exc), self.assertLogs(app.app.logger) as logs:
+            with self.assertRaises(app.ReportError):
+                app.fetch_report({}, app.date.today())
+        message = logs.output[0]
+        self.assertIn('BrowserType.launch', message)
+        self.assertIn('Chromium executable missing', message)
+        self.assertNotIn('private', message)
+        self.assertNotIn('demo', message)

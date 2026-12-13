@@ -3,6 +3,8 @@ import io
 import json
 import os
 import secrets
+import re
+import traceback
 from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_UP
 from pathlib import Path
@@ -137,7 +139,50 @@ def refresh(page):
     page.locator('a[href="tranzakciok.php"]').first.wait_for(state='attached')
 
 
+def log_report_failure(stage, exc):
+    # Playwright call logs may include filled passwords. Only log known diagnostics.
+    message = str(exc)
+    operation = re.match(r'(BrowserType[.]launch|Browser[.]new_page|Page[.]goto|Locator[.]fill|Locator[.]click|Locator[.]wait_for|Browser[.]close):', message)
+    if operation:
+        stage = operation.group(1)
+    reasons = {
+        "Executable doesn't exist": "Chromium executable missing from service user's cache",
+        "error while loading shared libraries": "missing shared library",
+        "missing dependencies": "missing browser dependencies",
+        "Permission denied": "permission denied",
+        "EACCES": "permission denied",
+        "Target page, context or browser has been closed": "browser or page closed",
+        "Connection closed while reading from the driver": "Playwright driver stopped",
+        "Timeout": "operation timed out",
+        "strict mode violation": "selector matched multiple elements",
+        "No space left on device": "disk full",
+        "Cannot allocate memory": "out of memory",
+    }
+    reason = next((text for key, text in reasons.items() if key in message), 'unknown')
+    code = re.search(r'net::ERR_[A-Z_]+|lib[\w.+-]+\.so(?:\.\d+)*:', message)
+    if code:
+        reason = code.group().rstrip(':')
+    if isinstance(exc, KeyError) and exc.args[0] in ('REPORT_USERNAME', 'REPORT_PASSWORD', 'HOME'):
+        reason = f'missing environment variable {exc.args[0]}'
+    location = 'unknown'
+    for frame in traceback.extract_tb(exc.__traceback__):
+        if Path(frame.filename).parent == ROOT:
+            location = f'{Path(frame.filename).name}:{frame.lineno} {frame.name}'
+    app.logger.warning('FruitSys failed | step=%s | %s | %s | %s',
+                       stage, type(exc).__name__, reason, location)
+
+
 def fetch_report(c, day):
+    try:
+        return _fetch_report(c, day)
+    except ReportError:
+        raise
+    except Exception as exc:
+        log_report_failure('browser setup or login', exc)
+        raise ReportError('A FruitSys kapcsolat nem sikerült. Csak a fotók ellenőrzésének eredménye látható.') from exc
+
+
+def _fetch_report(c, day):
     from playwright.sync_api import sync_playwright
     login = urlsplit(c['login_url'])
     if login[:2] != ('https', 'cloud.fruitsys.hu'):
@@ -169,12 +214,12 @@ def fetch_report(c, day):
             except ReportError as exc:
                 warnings.append(str(exc))
             except Exception as exc:
-                app.logger.warning('Transactions failed %s', type(exc).__name__)
+                log_report_failure('transactions', exc)
                 warnings.append('A FruitSys tranzakciólistája nem érhető el.')
             try:
                 sales = read_sales(page, day, c['sales_categories'])
             except Exception as exc:
-                app.logger.warning('Product sales failed %s', type(exc).__name__)
+                log_report_failure('product sales', exc)
                 warnings.append('A Termék forgalom lekérdezés nem érhető el. A koktélok és limonádék összehasonlítása elmaradt.')
             return transactions, sales, ' '.join(warnings)
         finally:
@@ -286,7 +331,7 @@ def home():
         except ReportError as exc:
             warning = str(exc)
         except Exception as exc:
-            app.logger.warning('Report failed %s', type(exc).__name__)
+            log_report_failure('report', exc)
             warning = 'A FruitSys nem érhető el. Ellenőrizd a belépési adatokat és a dátumot. Csak a fotók ellenőrzésének eredménye látható.'
     labels, totals = order_sheets(sheet)
     photos = [normalize(line, config["bottle_litres"]) for line in sheet.lines]

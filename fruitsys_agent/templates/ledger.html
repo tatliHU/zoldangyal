@@ -1,9 +1,8 @@
 <!doctype html>
 <html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Napi elszámolás · Zöld Angyal</title><link rel="stylesheet" href="/static/style.css"></head>
-<body><header><b>✳ &nbsp; Zöld Angyal</b><span>{{ 'FruitSys-összehasonlítás bekapcsolva' if enabled else 'Csak a fotók ellenőrzése' }}</span></header>
-<main><small>PULTELSZÁMOLÁS</small><h1>Napi elszámolás</h1>
-<p>Fotózd le vagy töltsd fel mindkét lapot tetszőleges sorrendben. A lap tetején lévő dátum alapján keressük meg a napi forgalmat a FruitSysben.</p>
+<body><header><b>✳ &nbsp; Zöld Angyal</b>{% if not enabled %}<span>Csak a fotók ellenőrzése</span>{% endif %}</header>
+<main>
 {% if error %}<aside role="alert">{{error}}</aside>{% endif %}
 <form method="post" enctype="multipart/form-data">
 <input type="hidden" name="token" value="{{token}}">
@@ -23,6 +22,7 @@
 </div>
 <aside id="problem" role="alert" hidden></aside>
 <footer><button type="submit">Elszámolás ellenőrzése &nbsp; →</button></footer>
+<p>Fotózd le vagy töltsd fel mindkét oldalt tetszőleges sorrendben.</p>
 <p>A két fotót az OpenAI elemzi. Együttes méretük legyen kisebb 25 MB-nál.</p>
 </form>
 {% if rows is defined %}
