@@ -11,6 +11,8 @@ from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 from flask import Flask, render_template, request, session, abort
+from werkzeug.exceptions import SecurityError
+from werkzeug.wsgi import get_host
 from openai import OpenAI
 from PIL import Image, ImageOps
 
@@ -22,7 +24,13 @@ ROOT = Path(__file__).parent
 load_dotenv(ROOT / '.env')
 app = Flask(__name__)
 app.config.update(SECRET_KEY=secrets.token_bytes(32), MAX_CONTENT_LENGTH=25*1024**2,
-                  SESSION_COOKIE_SAMESITE='Strict', TRUSTED_HOSTS=['localhost', '127.0.0.1'])
+                  SESSION_COOKIE_SAMESITE='Strict', TRUSTED_HOSTS=['localhost', '127.0.0.1', 'stand.zoldangyalvendeglo.hu'])
+
+
+@app.before_request
+def validate_host():
+    # Flask versions before 3.1 do not enforce TRUSTED_HOSTS automatically.
+    get_host(request.environ, trusted_hosts=app.config['TRUSTED_HOSTS'])
 
 
 def image_input(upload, detail='high'):
@@ -207,6 +215,10 @@ def no_cache(response):
 
 
 def error_page(error):
+    if error.code == 400:
+        app.logger.warning('Bad request (%s), Host=%r', type(error).__name__,
+                           request.environ.get('HTTP_HOST', '')[:255])
+
     messages = {
         400: 'A kérés hibás. Próbáld újra.',
         403: 'A munkamenet lejárt. Töltsd be újra az oldalt.',
@@ -215,6 +227,8 @@ def error_page(error):
         413: 'A két fotó együttes mérete legyen kisebb 25 MB-nál.',
         500: 'Váratlan hiba történt. Próbáld újra.',
     }
+    if isinstance(error, SecurityError):
+        messages[400] = 'A kiszolgáló nem fogadja el ezt a webcímet.'
     return render_template('error.html', message=messages[error.code]), error.code
 
 

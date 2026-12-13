@@ -23,7 +23,13 @@ chmod 600 .env
 .venv/bin/gunicorn app:app
 ```
 
-Fill in the ignored .env file and restart after changing secrets. For photo checks alone set report.enabled to false. Use a read-only FruitSys account for comparison. Keep this single-user Flask server on loopback. Photos leave the computer for OpenAI processing and API charges apply. The application does not archive uploads. FruitSys credentials are used by the local browser only.
+Fill in the ignored .env file and restart after changing secrets. For photo checks alone set report.enabled to false. Use a read-only FruitSys account for comparison. Photos leave the computer for OpenAI processing and API charges apply. The application does not archive uploads. FruitSys credentials are used by the local browser only.
+
+## Deployment
+
+The production URL is https://stand.zoldangyalvendeglo.hu/. Flask accepts this hostname, localhost and 127.0.0.1. When using an HTTPS reverse proxy, preserve the original Host header and keep Gunicorn reachable only by the proxy. Allow uploads up to 25 MB and set the proxy timeout to accommodate both image requests and the FruitSys lookup.
+
+The app has no user login. Restrict access to authorized staff before exposing it publicly. Anyone with access can submit photos, incur OpenAI charges and query FruitSys through the configured account.
 
 ## Photo order
 

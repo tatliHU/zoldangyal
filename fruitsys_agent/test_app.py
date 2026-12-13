@@ -407,3 +407,9 @@ Prosecco 7.10b-6.60b 0.25 950 2375 dl 7125"""
             row = reconcile([line], None, {}, {id(line): source})[0]
             self.assertEqual(row['expected'], 1350)
             self.assertFalse(row['review'])
+
+    def test_deployment_hosts(self):
+        client = app.app.test_client()
+        for host in ('stand.zoldangyalvendeglo.hu', 'localhost', '127.0.0.1'):
+            self.assertEqual(client.get('/', base_url=f'https://{host}').status_code, 200)
+        self.assertEqual(client.get('/', base_url='https://untrusted.example').status_code, 400)
