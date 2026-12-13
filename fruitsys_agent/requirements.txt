@@ -1,0 +1,6 @@
+Flask>=3.1,<4
+openai>=2.8,<3
+pydantic>=2.10,<3
+Pillow>=12
+python-dotenv>=1
+playwright>=1.50,<2

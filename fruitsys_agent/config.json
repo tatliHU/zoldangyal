@@ -1,0 +1,428 @@
+{
+  "model": "gpt-6.2-astra",
+  "image_detail": "original",
+  "prompt": "Transcribe only the visible text of this one Zöld Angyal table. Do no calculations, corrections, unit conversions or inference. Inspect the top margin, especially the upper left above MEGNEVEZÉS. Copy the handwritten date into day (Hungarian month.day. or year.month.day.). Return null if absent or unreadable. Never supply a missing year. Follow the horizontal ruled lines from each printed label across the same row. Read cells strictly between their vertical borders. Check each opening against the label immediately to its left. Never borrow digits from a neighboring row or column. Return all product rows top to bottom including blank stock rows and handwritten additions. Map the eight columns in order: MEGNEVEZÉS name, NYITÓ opening, VÉTELEZÉS delivery, ÖSSZESEN total, ZÁRÓ closing, FOGYÁS written, ÁR price, ÉRTÉK amount. Preserve signs, dashes, punctuation, paired prices and abbreviations. Use null for blank cells and ? for illegible marks. Ignore staff names and meter readings beyond ÉRTÉK. Copy the first page subtotal below the grid into subtotal, null if cropped. Ignore carried-over and combined totals.",
+  "aliases": {
+    "Gyömbérsör": "Gyömbér shot",
+    "Jack Daniel’s": "Jack Daniels",
+    "Jack Daniel's": "Jack Daniels",
+    "Jager": "Jagermeister",
+    "Unicum nar.": "Unicum narancs",
+    "Hordós Leffe": "Leffe",
+    "Hordós Stella": "Stella Artois",
+    "Hordós Peroni": "Peroni",
+    "BP Meggy Dob.": "Budapest Meggy",
+    "Staro búza": "Staropramen búza",
+    "Beck’s": "Becks",
+    "Beck's": "Becks",
+    "Szt Ist. Irsai": "Szent István irsai olivér",
+    "Pálinka": "Sima pálinka",
+    "Pálinka Pr.": "Prémium pálinka",
+    "Mogyi": "Mogyoró",
+    "Rostos üdítő": "Sima gyümölcslé",
+    "100% Rostos": "100% gyümölcslé",
+    "Captain Morg.": "Captain Morgan gold",
+    "Hordós IPA": "Borsodi IPA",
+    "Dúzsi Rose": "Dúzsi rosé cuvée",
+    "Gere": "Gere portugieser",
+    "Chardonnay": "György Villa chardonnay",
+    "Üveges üdítő": "Coca Cola termékek",
+    "Magony mézes": "Mézes pálinka"
+  },
+  "report": {
+    "enabled": true,
+    "refresh": true,
+    "day_cutoff_hour": 4,
+    "login_url": "https://cloud.fruitsys.hu/raktar/index.php",
+    "username": "input[name=user_name]",
+    "password": "input[name=user_password]",
+    "submit": "input[name=login]",
+    "transactions": "https://cloud.fruitsys.hu/raktar/tranzakciok.php",
+    "sales_categories": {
+      "Limonádé": "Italok - Limonádék",
+      "Hugo": "Alkoholok - Hugo",
+      "Mojito": "Alkoholok - Mojito"
+    }
+  },
+  "bottle_litres": {
+    "*": "0.75"
+  },
+  "units": {
+    "Martini": [
+      "L",
+      "cl"
+    ],
+    "Jack Daniel’s": [
+      "L",
+      "cl"
+    ],
+    "Jameson": [
+      "L",
+      "cl"
+    ],
+    "Jim Beam": [
+      "L",
+      "cl"
+    ],
+    "Bacardi": [
+      "L",
+      "cl"
+    ],
+    "Captain Morg.": [
+      "L",
+      "cl"
+    ],
+    "Finlandia": [
+      "L",
+      "cl"
+    ],
+    "360 Vodka": [
+      "L",
+      "cl"
+    ],
+    "Beefeater Gin": [
+      "L",
+      "cl"
+    ],
+    "Bombay Gin": [
+      "L",
+      "cl"
+    ],
+    "Pálinka": [
+      "L",
+      "cl"
+    ],
+    "Pálinka Pr.": [
+      "L",
+      "cl"
+    ],
+    "Szicsek Vegyes": [
+      "L",
+      "cl"
+    ],
+    "Tequila Gold": [
+      "L",
+      "cl"
+    ],
+    "Tequila Silver": [
+      "L",
+      "cl"
+    ],
+    "Magony Mézes": [
+      "L",
+      "cl"
+    ],
+    "Bailey’s": [
+      "L",
+      "cl"
+    ],
+    "Baileys": [
+      "L",
+      "cl"
+    ],
+    "Becherovka": [
+      "L",
+      "cl"
+    ],
+    "Malibu": [
+      "L",
+      "cl"
+    ],
+    "Jager": [
+      "L",
+      "cl"
+    ],
+    "Unicum": [
+      "L",
+      "cl"
+    ],
+    "Unicum Szilva": [
+      "L",
+      "cl"
+    ],
+    "Unicum Nar.": [
+      "L",
+      "cl"
+    ],
+    "Kraken": [
+      "L",
+      "cl"
+    ],
+    "Diplomatico": [
+      "L",
+      "cl"
+    ],
+    "Glenfarclas": [
+      "L",
+      "cl"
+    ],
+    "Aperol": [
+      "L",
+      "cl"
+    ],
+    "Ararat": [
+      "L",
+      "cl"
+    ],
+    "Tubi": [
+      "L",
+      "cl"
+    ],
+    "Royal Vodka": [
+      "L",
+      "cl"
+    ],
+    "Hordós Leffe": [
+      "L",
+      "L"
+    ],
+    "Hordós IPA": [
+      "L",
+      "L"
+    ],
+    "Hordós Stella": [
+      "L",
+      "L"
+    ],
+    "Hordós Peroni": [
+      "L",
+      "L"
+    ],
+    "Forralt bor": [
+      "L",
+      "dl"
+    ],
+    "Házi folyó bor": [
+      "L",
+      "dl"
+    ],
+    "Rostos üdítő": [
+      "L",
+      "dl"
+    ],
+    "100% Rostos": [
+      "L",
+      "dl"
+    ],
+    "Szt Ist. Irsai": [
+      "wine_stock",
+      "dl"
+    ],
+    "Chardonnay": [
+      "wine_stock",
+      "dl"
+    ],
+    "Szőke Muscat": [
+      "wine_stock",
+      "dl"
+    ],
+    "Gere": [
+      "wine_stock",
+      "dl"
+    ],
+    "Dúzsi Rose": [
+      "wine_stock",
+      "dl"
+    ],
+    "Cabernet Sav.": [
+      "wine_stock",
+      "dl"
+    ],
+    "Ludányi": [
+      "wine_stock",
+      "dl"
+    ],
+    "Sauvignon Blanc": [
+      "wine_stock",
+      "dl"
+    ],
+    "Prosecco": [
+      "wine_stock",
+      "dl"
+    ],
+    "Gyömbérsör": [
+      "db",
+      "db"
+    ],
+    "Ropi": [
+      "db",
+      "db"
+    ],
+    "Mogyi": [
+      "db",
+      "db"
+    ],
+    "Fehér Nyúl IPA": [
+      "db",
+      "db"
+    ],
+    "Fehér Nyúl Pils": [
+      "db",
+      "db"
+    ],
+    "Mentes Stella": [
+      "db",
+      "db"
+    ],
+    "Borsodi": [
+      "db",
+      "db"
+    ],
+    "BP Meggy Dob.": [
+      "db",
+      "db"
+    ],
+    "Staropramen": [
+      "db",
+      "db"
+    ],
+    "Pilsner": [
+      "db",
+      "db"
+    ],
+    "Staro Búza": [
+      "db",
+      "db"
+    ],
+    "HB Búza": [
+      "db",
+      "db"
+    ],
+    "Beck’s": [
+      "db",
+      "db"
+    ],
+    "Dreher 24": [
+      "db",
+      "db"
+    ],
+    "Dreher Gyümis": [
+      "db",
+      "db"
+    ],
+    "Cider": [
+      "db",
+      "db"
+    ],
+    "Törley Pezsgő": [
+      "db",
+      "db"
+    ],
+    "Üveges Üdítő": [
+      "db",
+      "db"
+    ],
+    "Monster": [
+      "db",
+      "db"
+    ],
+    "Kávé": [
+      "db",
+      "db"
+    ],
+    "Limonádé": [
+      "db",
+      "db"
+    ],
+    "Hugo": [
+      "db",
+      "db"
+    ],
+    "Mojito": [
+      "db",
+      "db"
+    ],
+    "Ásványvíz": [
+      "db",
+      "db"
+    ],
+    "Szóda": [
+      "db",
+      "db"
+    ],
+    "Tea": [
+      "db",
+      "db"
+    ],
+    "Sandi-Prosecco": [
+      "db",
+      "db"
+    ],
+    "Alk.M.Pezsi": [
+      "db",
+      "db"
+    ],
+    "Jack Daniels": [
+      "L",
+      "cl"
+    ],
+    "Jagermeister": [
+      "L",
+      "cl"
+    ],
+    "Leffe": [
+      "L",
+      "L"
+    ],
+    "Stella Artois": [
+      "L",
+      "L"
+    ],
+    "Peroni": [
+      "L",
+      "L"
+    ],
+    "Budapest Meggy": [
+      "db",
+      "db"
+    ],
+    "Becks": [
+      "db",
+      "db"
+    ],
+    "Szent István irsai olivér": [
+      "wine_stock",
+      "dl"
+    ],
+    "Sima pálinka": [
+      "L",
+      "cl"
+    ],
+    "Prémium pálinka": [
+      "L",
+      "cl"
+    ],
+    "Mogyoró": [
+      "db",
+      "db"
+    ],
+    "Sima gyümölcslé": [
+      "L",
+      "dl"
+    ],
+    "100% gyümölcslé": [
+      "L",
+      "dl"
+    ],
+    "Captain Morgan gold": [
+      "L",
+      "cl"
+    ],
+    "Borsodi IPA": [
+      "L",
+      "L"
+    ],
+    "Dúzsi rosé cuvée": [
+      "wine_stock",
+      "dl"
+    ],
+    "Gere portugieser": [
+      "wine_stock",
+      "dl"
+    ],
+    "György Villa chardonnay": [
+      "wine_stock",
+      "dl"
+    ]
+  }
+}

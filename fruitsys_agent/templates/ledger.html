@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Napi elszámolás · Zöld Angyal</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header><b>✳ &nbsp; Zöld Angyal</b><span>{{ 'FruitSys-összehasonlítás bekapcsolva' if enabled else 'Csak a fotók ellenőrzése' }}</span></header>
+<main><small>PULTELSZÁMOLÁS</small><h1>Napi elszámolás</h1>
+<p>Fotózd le vagy töltsd fel mindkét lapot tetszőleges sorrendben. A lap tetején lévő dátum alapján keressük meg a napi forgalmat a FruitSysben.</p>
+{% if error %}<aside role="alert">{{error}}</aside>{% endif %}
+<form method="post" enctype="multipart/form-data">
+<input type="hidden" name="token" value="{{token}}">
+<div class="photos">
+{% for key in ['first','second'] %}
+<div class="photo" role="group" aria-labelledby="{{key}}-title">
+<small id="{{key}}-title">{{loop.index}}. FOTÓ</small>
+<img hidden alt="{{loop.index}}. lap előnézete">
+<div class="choices">
+<button type="button" class="camera">Fotózás</button>
+<button type="button" class="upload">Feltöltés</button>
+</div>
+<input type="file" name="{{key}}" aria-label="{{loop.index}}. lap" accept="image/jpeg,image/png,image/webp" required>
+<span aria-live="polite">JPEG, PNG vagy WebP</span>
+</div>
+{% endfor %}
+</div>
+<aside id="problem" role="alert" hidden></aside>
+<footer><button type="submit">Elszámolás ellenőrzése &nbsp; →</button></footer>
+<p>A két fotót az OpenAI elemzi. Együttes méretük legyen kisebb 25 MB-nál.</p>
+</form>
+{% if rows is defined %}
+<section id="results"><strong>{{day or 'Ismeretlen dátum'}}</strong>
+<h2 id="row-count" aria-live="polite">{{rows|length}} tétel · {{rows|selectattr('review')|list|length}} ellenőrizendő</h2>
+{% if warning %}<aside>{{warning}}</aside>{% endif %}
+{% if totals|selectattr('correct')|list|length == 2 %}
+<div class="totals correct"><span aria-hidden="true">✓</span><strong>Helyes végösszegek</strong></div>
+{% else %}
+{% for t in totals if not t.correct %}
+<div class="totals {{'unknown' if t.delta is none else 'incorrect'}}">
+<span aria-hidden="true">{{'?' if t.delta is none else '✕'}}</span>
+<div><strong>{{labels.get(t.page, "Elszámolás")}} · {{t.page}}. fotó</strong>
+{% if t.delta is none %}<div>A végösszeg nem ellenőrizhető.</div>
+{% else %}<div>Felírt végösszeg: {{t.written|fmt}} Ft</div>
+<div>Számított végösszeg: {{t.subtotal|fmt}} Ft</div>{% endif %}</div>
+</div>
+{% else %}<div class="totals unknown">A végösszegek nem ellenőrizhetők.</div>
+{% endfor %}
+{% endif %}
+{% if not rows %}<p>Minden tételnél nulla a fogyás a lapokon és a FruitSysben is.</p>{% else %}
+<button type="button" id="threshold" role="switch" aria-checked="true" aria-controls="ledger" hidden>
+<span aria-hidden="true"></span>Legalább 35% eltérés</button>
+<p id="no-matches" hidden>Nincs legalább 35%-os eltérés.</p>
+<table id="ledger"><thead><tr>
+<th>Megnevezés</th><th>Nyitó</th><th>Vételezés</th><th>Összesen</th><th>Záró</th><th>Fogyás</th><th>Ár (Ft)</th><th>Érték (Ft)</th>
+<th>FruitSys</th><th>Eltérés</th><th>Eltérés (%)</th></tr></thead>
+<tbody>{% for r in rows %}{% set raw = r.original %}
+{% if loop.changed(raw.page) %}<tr data-sheet><th colspan="11" scope="rowgroup">{{labels.get(raw.page, "Elszámolás")}} · {{raw.page or '—'}}. fotó</th></tr>{% endif %}
+<tr data-item{% if r.below_threshold %} data-small{% endif %}{% if r.review %} data-review{% endif %}>
+<td><b>{{raw.name}}</b><div>{{'palack + liter' if raw.unit == 'wine_stock' else raw.unit}}</div>
+{% if r.line.note %}<div class="review">{{r.line.note}}</div>{% endif %}</td>
+{% for key in ['opening', 'delivery', 'total', 'closing', 'written'] %}
+<td data-label="{{['Nyitó','Vételezés','Összesen','Záró','Fogyás'][loop.index0]}}"{% if key in r.flags %} class="review"{% endif %}>{{(raw[key] or '—')|replace('.', ',')}}
+{% if key in r.flags %}<div>{{r.flags[key]}}</div>{% endif %}</td>
+{% endfor %}
+<td data-label="Ár (Ft)">{{raw.price or '—'}}{% if raw.price_unit %}/{{raw.price_unit}}{% endif %}{% if raw.bottle_price %}<div>{{raw.bottle_price}}/palack</div>{% endif %}</td>
+<td data-label="Érték (Ft)"{% if r.flags.amount %} class="review"{% endif %}>{{r.amount|fmt}}{% if r.flags.amount %}<div>{{r.flags.amount}}</div>{% endif %}</td>
+<td title="{{r.report_name}}" data-label="FruitSys"{% if r.flags.online %} class="review"{% endif %}><b>{{r.online|fmt}} {{r.line.unit if r.online is not none}}</b>{% if r.flags.online or r.missing %}<div>{{r.flags.online or 'Nem található'}}</div>{% endif %}</td>
+<td data-label="Eltérés"{% if r.flags.delta %} class="review"{% endif %}>{{r.delta|fmt}} {{r.line.unit if r.delta is not none}}</td><td data-label="Eltérés (%)">{{r.pct|whole_percent}}</td>
+</tr>{% endfor %}</tbody></table>{% endif %}
+</section>
+{% endif %}</main>
+<dialog id="loading" aria-labelledby="loading-title">
+<div class="spinner" aria-hidden="true"></div>
+<h2 id="loading-title">Elszámolás ellenőrzése</h2>
+<p role="status">Beolvassuk a két fotót, ellenőrizzük a számításokat{% if enabled %}, majd összevetjük a fogyást a FruitSys adataival{% endif %}. Kérjük, hagyd nyitva az oldalt.</p>
+</dialog>
+<script src="/static/ledger.js"></script>
+</body></html>
