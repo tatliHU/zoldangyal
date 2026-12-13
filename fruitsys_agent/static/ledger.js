@@ -45,16 +45,58 @@ for (const input of inputs) {
   window.addEventListener('pageshow', updatePreview);
 }
 
-form.onsubmit = event => {
-  if (loading.open) return event.preventDefault();
-  if (inputs.reduce((sum, field) => sum + field.files[0].size, 0) >= 25 * 1024 ** 2) {
-    event.preventDefault();
-    problem.textContent = 'Válassz kisebb fotókat. A két kép együttes mérete legyen kisebb 25 MB-nál.';
-    problem.hidden = false;
-    return;
+// Leave room for multipart headers under a 1 MiB proxy limit.
+const photoBudget = 450 * 1024;
+
+async function preparePhoto(file) {
+  if (file.size <= photoBudget) return file;
+  const image = new Image();
+  const canvas = document.createElement('canvas');
+  image.src = URL.createObjectURL(file);
+  try {
+    await image.decode();
+    const longest = Math.max(image.naturalWidth, image.naturalHeight);
+    for (let edge = Math.min(3000, longest); edge >= 1; edge = Math.floor(edge * 0.8)) {
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * edge / longest));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * edge / longest));
+      const context = canvas.getContext('2d');
+      context.fillStyle = 'white';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      for (const quality of [0.9, 0.82, 0.76]) {
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+        if (!blob) throw new Error('JPEG encoding failed');
+        if (blob.size <= photoBudget) return new File([blob], 'photo.jpg', {type: blob.type});
+      }
+    }
+    throw new Error('Photo too large');
+  } finally {
+    URL.revokeObjectURL(image.src);
+    canvas.width = canvas.height = 0;
   }
+}
+
+form.onsubmit = async event => {
+  event.preventDefault();
+  if (loading.open) return;
   submit.disabled = true;
   loading.showModal();
+  try {
+    // Process sequentially to limit peak memory on phones.
+    const photos = new Map();
+    for (const input of inputs) {
+      photos.set(input.name, await preparePhoto(input.files[0]));
+    }
+    form.addEventListener('formdata', event => {
+      for (const [name, file] of photos) event.formData.set(name, file);
+    }, {once: true});
+    form.submit();
+  } catch {
+    loading.close();
+    submit.disabled = false;
+    problem.textContent = 'Nem sikerült előkészíteni a fotókat. Próbálj kisebb JPEG-képeket választani.';
+    problem.hidden = false;
+  }
 };
 loading.oncancel = event => event.preventDefault();
 window.addEventListener('pageshow', () => {
