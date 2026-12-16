@@ -1,0 +1,8 @@
+{
+  "ratio_percent": 65,
+  "tolerances": {
+    "db": 1,
+    "cl": 3,
+    "dl": 1
+  }
+}

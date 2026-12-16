@@ -74,6 +74,13 @@ Edit `config.json` for the model, prompt, aliases, units and bottle sizes. Bottl
 
 - Transactions before 04:00 Budapest time count toward the previous day. Adjust `report.day_cutoff_hour` as needed.
 - Lemonade, Hugo and Mojito use Termék forgalom for the sheet date. Other drinks use Tranzakció lista.
-- Turn off “Legalább 35% eltérés” to see smaller differences. Rows with zero consumption on both sides stay hidden.
+- Turn off “Csak jelentős eltérések” to see smaller differences. Rows with zero consumption on both sides stay hidden.
+
+Edit `significance.json` to adjust the filter. It hides a row if either rule applies.
+
+- The smaller consumption exceeds `ratio_percent` percent of the larger one. At 65, 9 vs 10 is hidden and 13 vs 20 stays visible unless a unit allowance applies.
+- The absolute difference is at most the allowance in `tolerances`. Defaults are 1 piece (`db`), 3 cl or 1 dl. Use the pricing unit from `config.json`. Units without an allowance have zero tolerance.
+
+The displayed percentage still uses FruitSys as its reference. Rows with unavailable comparisons stay visible.
 
 Run tests from `fruitsys_agent/` with `.venv/bin/python -m unittest -v`.

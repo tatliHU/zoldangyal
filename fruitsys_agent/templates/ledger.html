@@ -45,14 +45,14 @@
 {% endif %}
 {% if not rows %}<p>Minden tételnél nulla a fogyás a lapokon és a FruitSysben is.</p>{% else %}
 <button type="button" id="threshold" role="switch" aria-checked="true" aria-controls="ledger" hidden>
-<span aria-hidden="true"></span>Legalább 35% eltérés</button>
-<p id="no-matches" hidden>Nincs legalább 35%-os eltérés.</p>
+<span aria-hidden="true"></span>Csak jelentős eltérések</button>
+<p id="no-matches" hidden>Nincs jelentős eltérés.</p>
 <table id="ledger"><thead><tr>
 <th>Megnevezés</th><th>Nyitó</th><th>Vételezés</th><th>Összesen</th><th>Záró</th><th>Fogyás</th><th>Ár (Ft)</th><th>Érték (Ft)</th>
 <th>FruitSys</th><th>Eltérés</th><th>Eltérés (%)</th></tr></thead>
 <tbody>{% for r in rows %}{% set raw = r.original %}
 {% if loop.changed(raw.page) %}<tr data-sheet><th colspan="11" scope="rowgroup">{{labels.get(raw.page, "Elszámolás")}} · {{raw.page or '—'}}. fotó</th></tr>{% endif %}
-<tr data-item{% if r.below_threshold %} data-small{% endif %}{% if r.review %} data-review{% endif %}>
+<tr data-item{% if r.insignificant %} data-small{% endif %}{% if r.review %} data-review{% endif %}>
 <td><b>{{raw.name}}</b><div>{{'palack + liter' if raw.unit == 'wine_stock' else raw.unit}}</div>
 {% if r.line.note %}<div class="review">{{r.line.note}}</div>{% endif %}</td>
 {% for key in ['opening', 'delivery', 'total', 'closing', 'written'] %}

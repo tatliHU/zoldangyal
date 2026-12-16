@@ -6,7 +6,7 @@ import secrets
 import re
 import traceback
 from datetime import date, datetime, timedelta
-from decimal import ROUND_HALF_UP
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from urllib.parse import urlsplit
@@ -20,7 +20,7 @@ from PIL import Image, ImageOps
 
 from transcription import Transcript, interpret
 from product_sales import read_sales
-from ledger import product_key, Line, reconcile, normalize, order_sheets
+from ledger import is_insignificant, product_key, Line, reconcile, normalize, order_sheets
 
 ROOT = Path(__file__).parent
 load_dotenv(ROOT / '.env')
@@ -285,6 +285,8 @@ for code in (400, 403, 404, 405, 413, 500):
 def home():
     token = session.setdefault('token', secrets.token_urlsafe())
     config = json.loads((ROOT / 'config.json').read_text())
+    with (ROOT / "significance.json").open() as settings:
+        rules = json.load(settings, parse_float=Decimal)
     report = config['report']
     selected = ''
     def show(**kwargs):
@@ -341,7 +343,7 @@ def home():
     rows = compare_reports(photos, site, sales, config, sources)
     rows = [row for row in rows if not (row['written'] == 0 and row['online'] == 0)]
     for row in rows:
-        row['below_threshold'] = row['pct'] is not None and abs(row['pct']) < 35
+        row["insignificant"] = is_insignificant(row, rules)
     return show(rows=rows, labels=labels, totals=totals, warning=warning)
 
 

@@ -170,6 +170,20 @@ def reconcile(lines, report, aliases, originals=None):
 VOLUME = {'l': Decimal(1), 'dl': Decimal('.1'), 'cl': Decimal('.01'), 'ml': Decimal('.001')}
 
 
+def is_insignificant(row, rules):
+    if row['written'] is None or row['online'] is None:
+        return False
+    smaller, larger = sorted((row['written'], row['online']))
+    if smaller * 100 > larger * rules['ratio_percent']:
+        return True
+
+    # Quantities are normalized to litres or pieces, but tolerances use pricing units.
+    line = row['line']
+    unit = (line.price_unit or line.unit).casefold()
+    tolerance = rules['tolerances'].get(unit, 0)
+    return larger - smaller <= tolerance * VOLUME.get(unit, 1)
+
+
 def normalize(line, sizes):
     unit = line.unit.strip().casefold()
     size = number(str(sizes.get(line.name, sizes.get('*', ''))))

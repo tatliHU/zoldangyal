@@ -353,14 +353,35 @@ Prosecco 7.10b-6.60b 0.25 950 2375 dl 7125"""
         self.assertIn('Az oldal nem található', client.get('/missing').get_data(as_text=True))
         self.assertEqual(app.fmt(Decimal('12345.6')), '12\u00a0345,6')
 
-    def test_threshold_switch(self):
+    def test_significance_rules(self):
+        rules = json.loads((app.ROOT / 'significance.json').read_text())
+
+        def hidden(a, b, unit, settings=rules):
+            line = beer().model_copy(update={'unit': 'db' if unit == 'db' else 'L',
+                                             'price_unit': unit})
+            return app.is_insignificant(dict(line=line, written=calculate(a), online=calculate(b)), settings)
+
+        for unit, limit, over in [('db', '1', '1.01'), ('cl', '0.03', '0.031'), ('dl', '0.1', '0.101')]:
+            with self.subTest(unit=unit):
+                self.assertTrue(hidden(limit, '0', unit))
+                self.assertTrue(hidden('0', limit, unit))
+                self.assertFalse(hidden(over, '0', unit))
+        for a, b in [('13', '20'), ('20', '13')]:
+            self.assertFalse(hidden(a, b, 'db'))
+            self.assertTrue(hidden(a, b, 'db', dict(rules, ratio_percent=64)))
+        self.assertTrue(hidden('9', '10', 'L'))
+        self.assertFalse(hidden('0', '0.03', 'L'))
+        self.assertFalse(hidden('0', '1', 'db', dict(rules, tolerances={})))
+        self.assertFalse(hidden('1', None, 'db'))
+
+    def test_significance_switch(self):
         client = app.app.test_client()
         self.assertEqual(client.get('/').status_code, 200)
         self.assertEqual(client.get('/reszletes').status_code, 404)
         with client.session_transaction() as session:
             token = session['token']
         names = ['Above','Below','AlmostUp','AlmostDown','Equal','Missing']
-        lines = [beer(q, n) for n,q in zip(names,['13.5','6.5','13.499','6.501','10','1'])]
+        lines = [beer(q, n) for n,q in zip(names,['16','6.5','15','6.501','10','1'])]
         sheet = Sheet(day='2026-12-12', lines=lines)
         with patch.dict('os.environ', OPENAI_API_KEY='fake'), patch.object(app,'extract',return_value=[]), \
                 patch.object(app,'interpret',return_value=sheet), \
@@ -369,7 +390,7 @@ Prosecco 7.10b-6.60b 0.25 950 2375 dl 7125"""
                 return client.post(path,data=dict(token=token,first=photo(),second=photo())).get_data(as_text=True)
             html = post('/')
             self.assertIn('role="switch" aria-checked="true"', html)
-            self.assertIn('Legalább 35% eltérés', html)
+            self.assertIn('Csak jelentős eltérések', html)
             self.assertNotIn('/reszletes', html)
             for name in names:
                 self.assertIn(f'<b>{name}</b>', html)
